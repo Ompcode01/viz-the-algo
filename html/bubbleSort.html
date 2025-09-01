@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bubble Sort Visualization</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(to right, #2c3e50, #4ca1af);
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: white;
+        }
+        .bar-container {
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .bar {
+            width: 20px;
+            margin: 0 2px;
+            background-color: #3498db;
+            transition: height 0.3s, background-color 0.3s;
+            position: relative;
+        }
+        .bar span {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+        }
+        #controls {
+            margin: 10px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button, input {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #e67e22;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #d35400;
+        }
+        input {
+            width: 150px;
+            text-align: center;
+        }
+        #explanationContainer {
+            width: 80%;
+            margin: 20px auto;
+            padding: 10px;
+            border: 1px solid #ddd;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        #explanationText {
+            font-size: 16px;
+            line-height: 1.5;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="bar-container" id="barContainer"></div>
+    <div id="controls">
+        <input type="text" id="arrayInput" placeholder="Enter numbers">
+        <button onclick="visualize()">Visualize</button>
+        <label for="speedInput">Speed (ms): </label>
+        <input type="number" id="speedInput" value="300" min="50" max="2000">
+        <button onclick="autoReplay()">Auto Replay</button>
+        <button onclick="prevStep()">Previous</button>
+        <button onclick="nextStep()">Next</button>
+    </div>
+    <div id="explanationContainer">
+        <h3>Step-by-Step Explanation</h3>
+        <p id="explanationText">Press "Visualize" to generate the bars and "Auto Replay" to see the animation.</p>
+    </div>
+    <script>
+        let array = [];
+        let steps = [];
+        let currentStep = 0;
+        let speed = 300;
+        let replaying = false;
+
+        function createBars(arr, highlight = [], swap = [], sorted = false) {
+            const container = document.getElementById('barContainer');
+            container.innerHTML = '';
+            arr.forEach((value, index) => {
+                const bar = document.createElement('div');
+                bar.classList.add('bar');
+                bar.style.height = `${value * 3}px`;
+                const barValue = document.createElement('span');
+                barValue.textContent = value;
+                bar.appendChild(barValue);
+                if (sorted) bar.style.backgroundColor = 'green';
+                else if (swap.includes(index)) bar.style.backgroundColor = 'red';
+                else if (highlight.includes(index)) bar.style.backgroundColor = 'yellow';
+                else bar.style.backgroundColor = '#3498db';
+                container.appendChild(bar);
+            });
+        }
+
+        function visualize() {
+            const input = document.getElementById('arrayInput').value.trim();
+            array = input.split(',').map(Number);
+            steps = [];
+            currentStep = 0;
+            bubbleSort([...array]);
+            createBars(array);
+            updateExplanation('Press "Next" to step through the bubble sort process.');
+        }
+
+        function bubbleSort(arr) {
+            for (let i = 0; i < arr.length; i++) {
+                for (let j = 0; j < arr.length - i - 1; j++) {
+                    steps.push({ arr: [...arr], explanation: `Comparing index ${j} (${arr[j]}) with index ${j+1} (${arr[j+1]})` });
+                    if (arr[j] > arr[j + 1]) {
+                        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+                        steps.push({ arr: [...arr], explanation: `Swapped index ${j} and ${j+1}: ${arr[j]} with ${arr[j+1]}` });
+                    }
+                }
+            }
+            steps.push({ arr: [...arr], explanation: 'Final sorted array' });
+        }
+
+        function updateExplanation(text) {
+            document.getElementById('explanationText').textContent = text;
+        }
+
+        function autoReplay() {
+            if (steps.length === 0) return;
+            replaying = true;
+            currentStep = 0;
+            let interval = setInterval(() => {
+                if (currentStep >= steps.length) {
+                    clearInterval(interval);
+                    replaying = false;
+                    return;
+                }
+                createBars(steps[currentStep].arr);
+                updateExplanation(steps[currentStep].explanation);
+                currentStep++;
+            }, speed);
+        }
+
+        function nextStep() {
+            if (currentStep < steps.length) {
+                createBars(steps[currentStep].arr);
+                updateExplanation(steps[currentStep].explanation);
+                currentStep++;
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                createBars(steps[currentStep].arr);
+                updateExplanation(steps[currentStep].explanation);
+            }
+        }
+    </script>
+</body>
+</html>
